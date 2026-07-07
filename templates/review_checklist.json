@@ -1,0 +1,72 @@
+{
+  "_ai_instruction": "🤖 @CRT 角色专属指令：在执行 [REVIEW_AND_TEST] 阶段时，你必须以此 JSON 为基准审视 @Dev 提交的代码。你可以直接输出填充完毕的 JSON 报告，或者基于此结构输出高可读性的 Markdown 报告。如果 'CRITICAL' 级别问题大于 0，必须强制退回 [IMPLEMENTATION] 阶段。",
+  
+  "review_metadata": {
+    "reviewer_role": "@CRT",
+    "target_module": "填入被审查的模块或组件名",
+    "overall_status": "PASS | FAIL | NEEDS_WORK",
+    "critical_issues_count": 0
+  },
+
+  "audit_categories": {
+    "1_architecture_compliance": {
+      "category": "架构与设计契约",
+      "checks": {
+        "adr_alignment": "实现是否严格遵循了 adr_record.md 中的技术选型与模块划分？",
+        "srp_violation": "是否存在超过 80 行或承担多重职责的上帝函数（God Object）？",
+        "state_machine_integrity": "复杂业务实体的状态流转是否原子化、显式化，且无非法的状态跳跃？"
+      }
+    },
+    "2_correctness_and_resilience": {
+      "category": "逻辑正确性与韧性",
+      "checks": {
+        "input_validation": "所有来自外部的输入参数是否都经过了严格的类型和业务边界校验（零信任原则）？",
+        "fail_fast_mechanism": "遇到不可恢复的异常（如数据库断连、配置缺失）是否执行了 Fail-Fast（如 panic/fatal），而不是静默失败？",
+        "error_propagation": "异常错误是否被合理捕获并附带上下文向上传递，没有被随意吞掉（Swallowed）？"
+      }
+    },
+    "3_security_and_privacy": {
+      "category": "安全与隐私合规",
+      "checks": {
+        "hardcoded_secrets": "代码中是否绝对排除了硬编码的密钥、Token、密码或盐值？",
+        "log_sanitization": "日志输出中是否彻底排除了明文敏感数据（PII、密码学材料等）？",
+        "crypto_safety": "（若涉及敏感计算）是否使用了常数时间执行逻辑（Constant-Time）并正确清理了敏感内存空间？"
+      }
+    },
+    "4_concurrency_and_performance": {
+      "category": "并发安全与资源管理",
+      "checks": {
+        "resource_leaks": "所有文件句柄、网络套接字、数据库连接是否通过 defer/drop/finally 等机制保证了确定性释放？",
+        "thread_safety": "在并发场景下，共享可变状态是否受到了合理的保护（锁或通道传递），不存在数据竞争（Race Condition）隐患？",
+        "complexity_traps": "核心链路中是否存在隐蔽的 O(N^2) 或更糟的循环嵌套导致性能劣化？"
+      }
+    },
+    "5_observability_and_testing": {
+      "category": "可观测性与测试",
+      "checks": {
+        "idempotency": "所有的状态写入/修改接口是否满足幂等性设计？",
+        "test_coverage_quality": "单元测试是否不仅覆盖了 Happy Path，还充分包含了边界条件（Edge Cases）和异常注入（Fault Injection）？",
+        "structured_tracing": "关键操作是否打出了包含上下文（如 Trace ID）的结构化日志？"
+      }
+    },
+    "6_frontend_and_ui_quality": {
+      "category": "前端UI与体验质量 (仅限前端模块)",
+      "checks": {
+        "memory_leak_prevention": "组件生命周期结束时，是否正确清理了所有的全局事件监听器、定时器和订阅逻辑？",
+        "state_management_hygiene": "状态的更新依赖是否清晰？是否存在冗余的中间状态引发的“幽灵重新渲染（Ghost Re-renders）”？",
+        "accessibility_and_semantic": "(A11y) HTML 结构是否语义化良好？关键交互元素是否考虑了键盘导航和 aria 属性？",
+        "error_boundary_and_fallback": "对于可能的异步渲染或网络异常，组件是否包裹了合理的 Error Boundary 和骨架屏/Loading 兜底？"
+      }
+    }
+  },
+
+  "discovered_issues": [
+    {
+      "severity": "CRITICAL | MAJOR | MINOR",
+      "category_ref": "关联上述的类目编号，例如 3_security_and_privacy",
+      "file_location": "具体的文件名与行号",
+      "issue_description": "详细描述发现的问题",
+      "remediation_suggestion": "提供具体的重构建议或代码片段"
+    }
+  ]
+}
